@@ -13,31 +13,14 @@
             if (empty($text) === true) {
                 return;
             }
-            
-            self::saveText($text);
-            self::triggerRead();
-        }
 
-        private function saveText(string $text): void {
-            self::sendRequest(
-                "https://esp8266-server.de/alexa/TextVorlesen/get/"
-                . "?id=" . $this->config->getValue(['skills', 'text_vorlesen', 'id'])
-                . "&hash=" . $this->config->getValue(['skills', 'text_vorlesen', 'hash'])
-                . "&SendeText=" . urlencode($text)
-            );
-        }
+            $url = $this->config->get('voice_monkey_webhook_url');
+            $data = ['text' => $text];
 
-        private function triggerRead(): void {
-            $this->sendRequest(
-                "https://trigger.esp8266-server.de/api/"
-                . "?id=" . $this->config->getValue(['skills', 'routine_trigger', 'id'])
-                . "&hash=" . $this->config->getValue(['skills', 'routine_trigger', 'hash'])
-            );
-        }
-
-        private function sendRequest(string $url): void {
             $ch = curl_init($url);
             curl_setopt($ch, CURLOPT_URL, $url);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($data));
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 
             if (getenv('DEVELOPMENT_MODE') !== false) {
@@ -46,8 +29,6 @@
             }
 
             $response = curl_exec($ch);
-            
-            curl_close ($ch);
 
             if ($response === false) {
                 throw new Exception(

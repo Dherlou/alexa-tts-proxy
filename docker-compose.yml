@@ -1,4 +1,3 @@
-version: '3'
 services:
   alexa-tts:
     container_name: alexa-tts
@@ -6,12 +5,4 @@ services:
     build: .
     restart: always
     volumes:
-      - alexa-tts-secrets:/var/data/secrets/alexa-tts
-    networks:
-      - jenkins
-volumes:
-  alexa-tts-secrets:
-    external: true
-networks:
-  jenkins:
-    external: true
+      - ./secrets.json:/etc/alexa-tts/secrets.json

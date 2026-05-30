@@ -15,11 +15,11 @@
 
         private function authenticate(): void
         {
-            $password = $_SERVER['HTTP_X_WEBHOOK_SECRET'] ?? '';
-            $hash = $this->config->getValue(['webhook', 'hash']);
+            $password = $_SERVER['HTTP_X_SECRET'] ?? '';
+            $hash = $this->config->get('proxy_secret');
 
             if (password_verify($password, $hash) === false) {
-                header('HTTP/1.1 403 Forbidden');
+                http_response_code(403);
                 exit;
             }
         }
